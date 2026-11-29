@@ -22,7 +22,13 @@
   header.hero .bar { width:48px; height:2px; background:var(--red); margin:12px auto 0; }
   .cover { margin-top:20px; width:100%; aspect-ratio:3/2; object-fit:cover; display:block; border-top:2px solid var(--line); }
   nav { position:sticky; top:0; z-index:10; background:rgba(27,27,27,.96); backdrop-filter:blur(6px); border-bottom:1px solid #333; }
-  nav .row { display:flex; gap:8px; overflow-x:auto; padding:12px 16px; scrollbar-width:none; max-width:720px; margin:0 auto; }
+  nav .navin { display:flex; align-items:center; max-width:720px; margin:0 auto; padding-right:12px; }
+  nav .row { display:flex; gap:8px; overflow-x:auto; padding:12px 16px; scrollbar-width:none; flex:1; min-width:0; }
+  header.hero { position:relative; }
+  .lang { display:flex; flex:0 0 auto; border:1px solid #555; border-radius:999px; overflow:hidden; }
+  .lang.top { position:absolute; top:14px; right:14px; }
+  .lang button { font-family:Anton,sans-serif; font-size:13px; letter-spacing:.5px; color:var(--mut); background:transparent; border:0; padding:6px 11px; cursor:pointer; }
+  .lang button.on { background:var(--red); color:#fff; }
   nav .row::-webkit-scrollbar { display:none; }
   nav a { flex:0 0 auto; color:var(--txt); text-decoration:none; font-family:Anton,sans-serif; font-size:14px; letter-spacing:.5px; padding:7px 14px; border:1px solid #444; border-radius:999px; }
   nav a.on { background:var(--red); border-color:var(--red); }
@@ -63,22 +69,23 @@
 </head>
 <body>
 <header class="hero">
-  <img class="logo" src="img/logo.png" alt="Grill Majstori">
-  <h1>MENI</h1>
-  <div class="sub">MENU</div>
+  <div class="lang top"><button data-l="bs">BS</button><button data-l="en">EN</button></div>
+  <img class="logo" src="logo.png" alt="Grill Majstori">
+  <h1 id="t-title">MENI</h1>
+  <div class="sub" id="t-sub">MENU</div>
   <div class="bar"></div>
 </header>
-<img class="cover" src="img/cover.jpg" alt="">
+<img class="cover" src="cover.jpg" alt="">
 
-<nav><div class="row" id="nav"></div></nav>
+<nav><div class="navin"><div class="row" id="nav"></div><div class="lang"><button data-l="bs">BS</button><button data-l="en">EN</button></div></div></nav>
 <main class="wrap" id="menu"></main>
 
 <footer>
-  <img src="img/logo.png" alt="Grill Majstori">
-  <div class="thanks">HVALA · THANK YOU</div>
-  <div class="lbl">ADRESA / ADDRESS</div>
+  <img src="logo.png" alt="Grill Majstori">
+  <div class="thanks" id="t-thanks">HVALA</div>
+  <div class="lbl" id="t-addr">ADRESA</div>
   <a href="https://maps.google.com/?q=Trg+ZAVNBiH-a+Novi+Grad+Sarajevo">Trg ZAVNBiH-a bb, Novi Grad, Sarajevo</a>
-  <div class="lbl">TELEFON / PHONE</div>
+  <div class="lbl" id="t-phone">TELEFON</div>
   <a class="btn" href="tel:+38767127705">+387 67 127 705</a>
   <div class="lbl">INSTAGRAM</div>
   <a href="https://instagram.com/grillmajstori">@grillmajstori</a>
@@ -127,42 +134,71 @@ const MENU = [
   { bs:"HLADNI NAPICI", en:"Cold Drinks", list:[["Sok od narandže","Orange Juice · 0,2 l","3 KM"],["Sok od jabuke","Apple Juice · 0,2 l","3 KM"],["Sok od breskve","Peach Juice · 0,2 l","3 KM"],["Coca-Cola","0,25 l","3 KM"],["Fanta","0,25 l","3 KM"],["Sprite","0,25 l","3 KM"],["Gazirana mineralna voda","Sparkling Mineral Water · 0,25 l","2,5 KM"]] } ]}
 ];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const EN_SHORT = { bosanska: "BOSNIAN", supe: "SOUPS" };
+const UI = {
+  bs: { title: "MENI", sub: "MENU", combo: "+ pomfrit i Pepsi", thanks: "HVALA", addr: "ADRESA", phone: "TELEFON", lang: "bs" },
+  en: { title: "MENU", sub: "MENI", combo: "+ fries & Pepsi", thanks: "THANK YOU", addr: "ADDRESS", phone: "PHONE", lang: "en" }
+};
 const nav = document.getElementById("nav"), main = document.getElementById("menu");
-let html = "";
-for (const s of MENU) {
-  nav.insertAdjacentHTML("beforeend", `<a href="#${s.id}">${esc(s.short || s.bs)}</a>`);
-  html += `<section id="${s.id}"><h2>${esc(s.bs)} <em>${esc(s.en)}</em></h2><div class="rule"></div>`;
-  if (s.combo) html += `<div class="note"><span class="pill combo">COMBO</span> ${esc(COMBO.note)}</div>`;
-  if (s.items) {
-    html += `<div class="grid">`;
-    for (const it of s.items) {
-      html += `<article class="card"><img loading="lazy" src="img/${it.img}.jpg" alt="${esc(it.bs)}"><div class="body">
-        <h3>${esc(it.bs.toUpperCase())}</h3><div class="en">${esc(it.en)}</div>
-        ${it.ib ? `<div class="ing">${esc(it.ib)}</div><div class="ing-en">${esc(it.ie)}</div>` : ""}
-        <div class="prices">${it.p.map(p => `<span class="pill">${esc(p)}</span>`).join("")}${it.c ? `<span class="pill combo">COMBO ${esc(it.c)}</span>` : ""}</div>
-      </div></article>`;
-    }
-    html += `</div>`;
-  }
-  if (s.feature) html += `<div class="feature"><img loading="lazy" src="img/${s.feature}.jpg" alt="Bosanska kafa i desert"></div>`;
-  if (s.drinks) {
-    html += `<div class="drinks">`;
-    for (const g of s.drinks) {
-      html += `<div><h4>${esc(g.bs)} <em>${esc(g.en)}</em></h4>` +
-        g.list.map(d => `<div class="drow"><div><b>${esc(d[0].toUpperCase())}</b><span>${esc(d[1])}</span></div><span class="pill">${esc(d[2])}</span></div>`).join("") + `</div>`;
-    }
-    html += `</div>`;
-  }
-  html += `</section>`;
+let obs;
+function drinkParts(d, lang) { // d = [bsName, enLabel, price]
+  const [enName, size] = d[1].includes("·") ? d[1].split("·").map(x => x.trim()) : (/^\d/.test(d[1]) ? [d[0], d[1]] : [d[1], ""]);
+  return lang === "en" ? [enName, size] : [d[0], size];
 }
-main.innerHTML = html;
-// highlight current section in nav
-const links = [...nav.querySelectorAll("a")];
-const obs = new IntersectionObserver(es => es.forEach(e => {
-  if (e.isIntersecting) { links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
-    const on = nav.querySelector("a.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); }
-}), { rootMargin: "-45% 0px -50% 0px" });
-document.querySelectorAll("main section").forEach(s => obs.observe(s));
+function render(lang) {
+  const T = UI[lang], other = lang === "bs" ? "en" : "bs";
+  document.documentElement.lang = T.lang;
+  document.getElementById("t-title").textContent = T.title;
+  document.getElementById("t-sub").textContent = T.sub;
+  document.getElementById("t-thanks").textContent = T.thanks;
+  document.getElementById("t-addr").textContent = T.addr;
+  document.getElementById("t-phone").textContent = T.phone;
+  document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
+  let navHtml = "", html = "";
+  for (const s of MENU) {
+    const title = lang === "bs" ? s.bs : s.en.toUpperCase();
+    navHtml += `<a href="#${s.id}">${esc(lang === "bs" ? (s.short || s.bs) : (EN_SHORT[s.id] || s.en.toUpperCase()))}</a>`;
+    html += `<section id="${s.id}"><h2>${esc(title)}</h2><div class="rule"></div>`;
+    if (s.combo) html += `<div class="note"><span class="pill combo">COMBO</span> ${esc(T.combo)}</div>`;
+    if (s.items) {
+      html += `<div class="grid">`;
+      for (const it of s.items) {
+        const name = lang === "bs" ? it.bs : it.en, ing = lang === "bs" ? it.ib : it.ie;
+        html += `<article class="card"><img loading="lazy" src="${it.img}.jpg" alt="${esc(name)}"><div class="body">
+          <h3>${esc(name.toUpperCase())}</h3><div class="en">${esc(lang === "bs" ? it.en : it.bs)}</div>
+          ${ing ? `<div class="ing">${esc(ing)}</div>` : ""}
+          <div class="prices">${it.p.map(p => `<span class="pill">${esc(p)}</span>`).join("")}${it.c ? `<span class="pill combo">COMBO ${esc(it.c)}</span>` : ""}</div>
+        </div></article>`;
+      }
+      html += `</div>`;
+    }
+    if (s.feature) html += `<div class="feature"><img loading="lazy" src="${s.feature}.jpg" alt=""></div>`;
+    if (s.drinks) {
+      html += `<div class="drinks">`;
+      for (const g of s.drinks) {
+        html += `<div><h4>${esc(lang === "bs" ? g.bs : g.en.toUpperCase())}</h4>` +
+          g.list.map(d => { const [n, sz] = drinkParts(d, lang);
+            return `<div class="drow"><div><b>${esc(n.toUpperCase())}</b>${sz ? `<span>${esc(sz)}</span>` : ""}</div><span class="pill">${esc(d[2])}</span></div>`; }).join("") + `</div>`;
+      }
+      html += `</div>`;
+    }
+    html += `</section>`;
+  }
+  nav.innerHTML = navHtml; main.innerHTML = html;
+  // highlight current section in nav
+  const links = [...nav.querySelectorAll("a")];
+  if (obs) obs.disconnect();
+  obs = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+      const on = nav.querySelector("a.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); }
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  document.querySelectorAll("main section").forEach(s => obs.observe(s));
+}
+function setLang(l) { try { localStorage.setItem("gm-lang", l); } catch (e) {} render(l); }
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.l)));
+let start = "bs";
+try { start = localStorage.getItem("gm-lang") || ((navigator.language || "").toLowerCase().match(/^(bs|hr|sr|sh)/) ? "bs" : "en"); } catch (e) {}
+render(start);
 </script>
 </body>
 </html>
